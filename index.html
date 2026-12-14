@@ -12,6 +12,23 @@ a{color:#5C4A3D}a:hover{color:#3E312A}
 textarea:focus,input:focus{outline:3px solid #C8A27C;outline-offset:1px}
 @media (min-width: 760px){.qwrap{padding:48px 40px 32px !important}.qcard{background:#FBF7F2;border-radius:32px;padding:40px 44px !important;box-shadow:0 1px 0 #E3D7C9}}
 </style>
+<style>
+#app{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#app input,#app textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+@media print{body{display:none !important}}
+</style>
+<script>
+(function(){
+  var field = function(e){ var t = e.target; return t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA'); };
+  ['contextmenu','copy','cut','dragstart','selectstart'].forEach(function(ev){
+    document.addEventListener(ev, function(e){ if (!field(e)) e.preventDefault(); });
+  });
+  document.addEventListener('keydown', function(e){
+    var k = (e.key || '').toLowerCase();
+    if ((e.metaKey || e.ctrlKey) && (k === 'p' || k === 's' || k === 'u')) e.preventDefault();
+  });
+})();
+</script>
 </head>
 <body>
 <div id="app"></div>
@@ -62,9 +79,14 @@ textarea:focus,input:focus{outline:3px solid #C8A27C;outline-offset:1px}
 </div>
 </sc-for>
 </div>
-<label style="display: flex; align-items: flex-start; gap: 12px; font-size: 16px; line-height: 1.45; cursor: pointer; margin-top: 6px">
+<div style="font-size: 13px; line-height: 1.5; color: #6E5A4C; border-top: 1px solid #E3D7C9; padding-top: 12px">© 2026 איה · המחלקה לעיצוב לסביבות טכנולוגיות, HIT. כל הזכויות על השאלון, על השאלות ועל תכני המחקר שמורות. אין להעתיק, לשכפל, לצלם, להפיץ או לעשות בהם כל שימוש ללא אישור בכתב.</div>
+<label style="display: flex; align-items: flex-start; gap: 12px; font-size: 16px; line-height: 1.45; cursor: pointer; margin-top: 2px">
 <input type="checkbox" checked="{{agreed}}" onChange="{{toggleAgree}}" style="width: 24px; height: 24px; margin: 2px 0 0; accent-color: #5C4A3D; flex-shrink: 0">
 <span>קראתי, אני מעל גיל 18, ואני מסכים/ה שהתשובות שלי ישמשו למחקר כפי שתואר כאן.</span>
+</label>
+<label style="display: flex; align-items: flex-start; gap: 12px; font-size: 16px; line-height: 1.45; cursor: pointer">
+<input type="checkbox" checked="{{agreedCopy}}" onChange="{{toggleCopy}}" style="width: 24px; height: 24px; margin: 2px 0 0; accent-color: #5C4A3D; flex-shrink: 0">
+<span>אני מתחייב/ת לא להעתיק, לצלם או להפיץ את השאלות ואת תכני השאלון.</span>
 </label>
 <button type="button" onClick="{{start}}" disabled="{{notAgreed}}" style="{{startStyle}}">מתחילים</button>
 </div>
@@ -183,7 +205,7 @@ textarea:focus,input:focus{outline:3px solid #C8A27C;outline-offset:1px}
 <p style="margin: 0; text-align: center; font-size: 18px; line-height: 1.6">אני יודעת שלמלא שאלון על כאב זה לא דבר קל. התשובות שלך יעזרו להבין טוב יותר איך נראים החיים עם פיברו, ואיך אפשר לתאר את מה שכל כך קשה להסביר.</p>
 <div style="background: #E8DDD0; border-radius: 24px; padding: 18px 20px; display: flex; flex-direction: column; gap: 6px; text-align: center">
 <div style="font-weight: 700; font-size: 17px">רוצה לשמוע על התוצאות?</div>
-<div style="font-size: 15px; color: #4A3B32; line-height: 1.5">אפשר להשאיר מייל בטופס נפרד, כך שהוא לא יקושר לתשובות שלך.</div>
+<div style="font-size: 15px; color: #4A3B32; line-height: 1.5">אפשר להשאיר מייל או טלפון בטופס שכאן למטה. הפרטים נשמרים בנפרד ולא מקושרים לתשובות שלך.</div>
 </div>
 <div style="background: #EBC6B4; border-radius: 24px; padding: 18px 20px; display: flex; flex-direction: column; gap: 6px; text-align: center">
 <div style="font-weight: 700; font-size: 17px">רוצים להיות חלק מהמשך המחקר?</div>
@@ -383,7 +405,7 @@ textarea:focus,input:focus{outline:3px solid #C8A27C;outline-offset:1px}
 
 class Component extends DCLogic {
   constructor(p){ super(p); this.state = this.initial(); this.S = this.build(); }
-  initial() { return { i: 0, ans: {}, agreed: false, paused: false, fName: '', fContact: '', wResults: true, wJoin: true, sent: false, rid: '', sentStages: {} }; }
+  initial() { return { i: 0, ans: {}, agreed: false, paused: false, fName: '', fContact: '', wResults: true, wJoin: true, sent: false, rid: '', sentStages: {}, agreedCopy: false }; }
   build() {
     const s = [], one = (sec, t, o, sub, x) => s.push({ type: 'single', sec, t, o, sub, ...(x || {}) }), many = (sec, t, o, sub, x) => s.push({ type: 'multi', sec, t, o, sub: sub || 'אפשר לסמן כמה', ...(x || {}) });
     const sc = (sec, t, max, lo, hi, sub) => s.push({ type: 'scale', sec, t, max, lo, hi, sub }), tx = (sec, t, sub, x) => s.push({ type: 'text', sec, t, sub, ...(x || {}) });
@@ -574,10 +596,12 @@ class Component extends DCLogic {
     }
     v.pills = [['3 חלקים','כ־25 שאלות בחלק הראשון, כ־15 בשני וכ־20 בשלישי. בין החלקים יש הפסקה, ואפשר לעצור ולחזור מאותה נקודה'],['אנונימי לגמרי','בלי שם או טלפון. בסוף אפשר להשאיר פרטים, רק אם רוצים להמשיך במחקר'],['כל שאלה אפשר לדלג','אין תשובה לא נכונה'],['למחקר אקדמי','לא ייעשה בנתונים שום שימוש מעבר לכך או בנוסף לכך.']].map(([t, s2], k) => ({ t, s: s2,
       style: 'display: flex; align-items: center; gap: 12px; background: ' + PAL[k % 4] + '; border-radius: 28px; padding: 12px 18px' }));
-    v.agreed = st.agreed; v.notAgreed = !st.agreed;
+    const ok = st.agreed && st.agreedCopy;
+    v.agreed = st.agreed; v.agreedCopy = !!st.agreedCopy; v.notAgreed = !ok;
     v.toggleAgree = () => this.setState({ agreed: !st.agreed });
-    v.start = () => { if (st.agreed) go(1); };
-    v.startStyle = 'min-height: 56px; border: none; border-radius: 999px; font-family: Rubik, sans-serif; font-size: 19px; font-weight: 500; cursor: ' + (st.agreed ? 'pointer' : 'default') + '; background: ' + (st.agreed ? '#5C4A3D' : '#DCD2C6') + '; color: ' + (st.agreed ? '#F7F1EA' : '#6E5A4C');
+    v.toggleCopy = () => this.setState({ agreedCopy: !st.agreedCopy });
+    v.start = () => { if (ok) go(1); };
+    v.startStyle = 'min-height: 56px; border: none; border-radius: 999px; font-family: Rubik, sans-serif; font-size: 19px; font-weight: 500; cursor: ' + (ok ? 'pointer' : 'default') + '; background: ' + (ok ? '#5C4A3D' : '#DCD2C6') + '; color: ' + (ok ? '#F7F1EA' : '#6E5A4C');
     v.showNav = v.isQ || v.isRest;
     v.next = () => go(nextIdx()); v.back = () => go(prevIdx());
     v.nextLabel = v.isRest ? 'ממשיכים' : 'המשך';
