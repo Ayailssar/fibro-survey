@@ -1,0 +1,586 @@
+<!-- test -->
+שלום<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>איך זה לחיות עם פיברו? · שאלון מחקר</title>
+<meta name="description" content="שאלון אנונימי למחקר אקדמי על החיים עם פיברומיאלגיה">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600&family=Assistant:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F7F1EA}
+a{color:#5C4A3D}a:hover{color:#3E312A}
+textarea:focus,input:focus{outline:3px solid #C8A27C;outline-offset:1px}
+@media (min-width: 760px){.qwrap{padding:48px 40px 32px !important}.qcard{background:#FBF7F2;border-radius:32px;padding:40px 44px !important;box-shadow:0 1px 0 #E3D7C9}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<template id="tpl">
+<div dir="rtl" style="min-height: 100vh; background: #F7F1EA; font-family: Assistant, sans-serif; color: #3E312A; display: flex; justify-content: center">
+<div class="qwrap" style="width: 100%; max-width: 680px; box-sizing: border-box; padding: 24px 18px 20px">
+<div class="qcard" style="display: flex; flex-direction: column; gap: 18px; padding: 0">
+
+<sc-if value="{{showHeader}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 15px; color: #5C4A3D">
+<span style="font-weight: 700">{{secLabel}}</span>
+<span style="white-space: nowrap">{{timeLeft}}</span>
+</div>
+<div style="display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 5px">
+<sc-for list="{{segs}}" as="s" hint-placeholder-count="8">
+<button type="button" onClick="{{s.go}}" aria-label="{{s.label}}" title="{{s.label}}" style="{{s.style}}"></button>
+</sc-for>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{isIntro}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 16px">
+<div style="font-size: 14px; font-weight: 600; color: #6E5A4C">מחקר אקדמי · HIT</div>
+<h1 style="margin: 0; font-family: Rubik, sans-serif; font-weight: 500; font-size: clamp(30px, 5vw, 40px); line-height: 1.15">איך זה לחיות עם פיברו?</h1>
+<div style="display: flex; flex-direction: column; gap: 10px; font-size: 18px; line-height: 1.55">
+<p style="margin: 0"><b>היי, אני איה.</b> אני סטודנטית לתואר שני במחלקה לעיצוב לסביבות טכנולוגיות ב־HIT, וגם אני חיה ומתמודדת עם פיברומיאלגיה.</p>
+<p style="margin: 0">אני מכירה מקרוב את הכאב ואת הקושי שהיא מכניסה לחיים, ובעיקר את הבדידות שבמחלה שקופה, שאנשים מסביב לא תמיד רואים או מבינים.</p>
+<p style="margin: 0">לכן החלטתי להקדיש את המחקר שלי להבנת הכאב הזה. המחקר כולל גם פיתוח של אפליקציה שתעזור לכל אחד ואחת להבין ולנתח את הכאב שלהם.</p>
+<p style="margin: 0">אשמח מאוד שתהיו חלק ממנו.</p>
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px">
+<sc-for list="{{pills}}" as="p" hint-placeholder-count="4">
+<div style="{{p.style}}">
+<svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true" style="flex-shrink: 0"><circle cx="13" cy="13" r="10" fill="none" stroke="#5C4A3D" stroke-width="3"></circle><circle cx="13" cy="13" r="4.5" fill="#8A7565"></circle></svg>
+<div><div style="font-weight: 700; font-size: 17px">{{p.t}}</div><div style="font-size: 15px; color: #4A3B32; line-height: 1.4">{{p.s}}</div></div>
+</div>
+</sc-for>
+</div>
+<label style="display: flex; align-items: flex-start; gap: 12px; font-size: 16px; line-height: 1.45; cursor: pointer; margin-top: 6px">
+<input type="checkbox" checked="{{agreed}}" onChange="{{toggleAgree}}" style="width: 24px; height: 24px; margin: 2px 0 0; accent-color: #5C4A3D; flex-shrink: 0">
+<span>קראתי, אני מעל גיל 18, ואני מסכים/ה שהתשובות שלי ישמשו למחקר כפי שתואר כאן.</span>
+</label>
+<button type="button" onClick="{{start}}" disabled="{{notAgreed}}" style="{{startStyle}}">מתחילים</button>
+</div>
+</sc-if>
+
+<sc-if value="{{isQ}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<sc-if value="{{hasLead}}" hint-placeholder-val="{{ false }}"><div style="font-size: 17px; line-height: 1.5; color: #4A3B32; background: #EFE6DB; border-radius: 18px; padding: 12px 16px">{{lead}}</div></sc-if>
+<h1 style="margin: 6px 0 0; font-family: Rubik, sans-serif; font-weight: 500; font-size: clamp(24px, 4vw, 30px); line-height: 1.28">{{title}}</h1>
+<sc-if value="{{hasSub}}" hint-placeholder-val="{{ true }}"><div style="font-size: 15px; line-height: 1.45; color: #6E5A4C">{{sub}}</div></sc-if>
+</div>
+
+<sc-if value="{{isChoice}}" hint-placeholder-val="{{ true }}">
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px">
+<sc-for list="{{opts}}" as="o" hint-placeholder-count="5">
+<button type="button" onClick="{{o.pick}}" aria-pressed="{{o.pressed}}" style="{{o.style}}">
+<span style="display: flex; flex-direction: column; gap: 2px; text-align: right">
+<span style="font-weight: 700; font-size: 17px">{{o.t}}</span>
+<sc-if value="{{o.hasS}}" hint-placeholder-val="{{ false }}"><span style="font-size: 15px; color: #4A3B32">{{o.s}}</span></sc-if>
+</span>
+<svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true" style="flex-shrink: 0"><circle cx="13" cy="13" r="10" fill="none" stroke="{{o.ring}}" stroke-width="2.5"></circle><circle cx="13" cy="13" r="5" fill="{{o.dot}}"></circle></svg>
+</button>
+</sc-for>
+</div>
+<sc-if value="{{showDetail}}" hint-placeholder-val="{{ false }}">
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 16px; font-weight: 600; background: #EFE6DB; border-radius: 22px; padding: 14px 16px">{{detailLabel}}
+<input type="text" value="{{detailVal}}" onChange="{{onDetail}}" style="height: 48px; border: 2px solid #C9B5A6; border-radius: 16px; padding: 0 14px; font-family: Assistant, sans-serif; font-size: 17px; background: #FBF7F2; color: #3E312A">
+</label>
+</sc-if>
+</sc-if>
+
+<sc-if value="{{isScale}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 12px">
+<div style="background: #EFE6DB; border-radius: 28px; padding: 18px 16px; display: flex; flex-direction: column; align-items: center; gap: 4px">
+<div style="font-family: Rubik, sans-serif; font-size: 56px; font-weight: 500; line-height: 1">{{shown}}</div>
+<div style="font-size: 16px; color: #4A3B32; min-height: 22px">{{word}}</div>
+</div>
+<div style="{{scaleGrid}}">
+<sc-for list="{{nums}}" as="n" hint-placeholder-count="11">
+<button type="button" onClick="{{n.pick}}" aria-pressed="{{n.pressed}}" aria-label="{{n.label}}" style="{{n.style}}">{{n.v}}</button>
+</sc-for>
+</div>
+<div style="display: flex; justify-content: space-between; gap: 12px; font-size: 15px; color: #4A3B32"><span>{{lo}}</span><span style="text-align: left">{{hi}}</span></div>
+</div>
+</sc-if>
+
+<sc-if value="{{isMatrix}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 10px">
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="5">
+<div style="background: #EFE6DB; border-radius: 22px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px">
+<div style="font-weight: 700; font-size: 17px">{{r.t}}</div>
+<div style="display: flex; flex-wrap: wrap; gap: 6px">
+<sc-for list="{{r.cells}}" as="c" hint-placeholder-count="5">
+<button type="button" onClick="{{c.pick}}" aria-pressed="{{c.pressed}}" style="{{c.style}}">{{c.t}}</button>
+</sc-for>
+</div>
+</div>
+</sc-for>
+<sc-if value="{{hasOther}}" hint-placeholder-val="{{ false }}">
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 16px; font-weight: 700; background: #EBC6B4; border-radius: 22px; padding: 12px 14px">{{otherLabel}}
+<textarea value="{{otherVal}}" onChange="{{onOther}}" rows="3" placeholder="למשל: רפלקסולוגיה, שיאצו, תוסף תזונה..." style="width: 100%; box-sizing: border-box; border: 2px solid #C9B5A6; border-radius: 16px; background: #FBF7F2; padding: 10px 12px; font-family: Assistant, sans-serif; font-size: 16px; font-weight: 400; color: #3E312A; resize: vertical"></textarea>
+</label>
+</sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{isText}}" hint-placeholder-val="{{ false }}">
+<textarea value="{{textVal}}" onChange="{{onText}}" rows="5" placeholder="אפשר לכתוב כמה מילים, או כמה שרוצים" style="width: 100%; box-sizing: border-box; border: 2px solid #C9B5A6; border-radius: 22px; background: #FBF7F2; padding: 14px 16px; font-family: Assistant, sans-serif; font-size: 17px; line-height: 1.5; color: #3E312A; resize: vertical"></textarea>
+</sc-if>
+
+<sc-if value="{{isBody}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start; justify-content: center">
+<div style="display: flex; flex-direction: column; align-items: center; gap: 8px">
+<div style="font-size: 15px; font-weight: 700; color: #5C4A3D; background: #E8DDD0; border-radius: 999px; padding: 6px 16px">{{viewName}}</div>
+<div style="position: relative; width: 204px; height: 408px">
+<sc-for list="{{regions}}" as="g" hint-placeholder-count="30">
+<button type="button" onClick="{{g.pick}}" aria-pressed="{{g.pressed}}" aria-label="{{g.name}}" title="{{g.name}}" style="{{g.style}}"></button>
+</sc-for>
+</div>
+</div>
+<div style="flex: 1 1 240px; display: flex; flex-direction: column; gap: 12px; min-width: 0">
+<div style="display: flex; flex-direction: column; gap: 8px; font-size: 15px; color: #4A3B32">
+<div style="display: flex; align-items: center; gap: 10px"><span style="width: 18px; height: 18px; border-radius: 50%; background: #FBF7F2; border: 2.5px solid #5C4A3D; flex-shrink: 0"></span>עיגול = מפרק</div>
+<div style="display: flex; align-items: center; gap: 10px"><span style="width: 26px; height: 16px; border-radius: 8px; background: #E3D3C6; border: 2px solid #C9B5A6; flex-shrink: 0"></span>צורה = שריר או אזור</div>
+<div style="display: flex; align-items: center; gap: 10px"><span style="width: 26px; height: 16px; border-radius: 8px; background: #C97F62; border: 2px solid #3E312A; flex-shrink: 0"></span>מסומן כאזור כואב</div>
+</div>
+<div style="font-size: 16px; font-weight: 700">{{bodyCount}}</div>
+<div style="font-size: 15px; color: #4A3B32; line-height: 1.5">{{bodyList}}</div>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 16px; font-weight: 600">רוצה לתאר את הכאב? (לא חובה)
+<textarea value="{{textVal}}" onChange="{{onText}}" rows="4" placeholder="למשל: צריבה בכתפיים, הברכיים נוקשות בבוקר..." style="width: 100%; box-sizing: border-box; border: 2px solid #C9B5A6; border-radius: 20px; background: #FBF7F2; padding: 12px 14px; font-family: Assistant, sans-serif; font-size: 16px; font-weight: 400; line-height: 1.5; color: #3E312A; resize: vertical"></textarea>
+</label>
+</div>
+</div>
+</sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{isRest}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 16px; align-items: center; text-align: center; padding: 20px 0">
+<svg width="140" height="140" viewBox="0 0 150 150" aria-hidden="true"><circle cx="75" cy="75" r="68" fill="#E3D3C6"></circle><circle cx="75" cy="75" r="48" fill="none" stroke="#5C4A3D" stroke-width="8"></circle><circle cx="75" cy="75" r="20" fill="#C8A27C"></circle></svg>
+<h1 style="margin: 0; font-family: Rubik, sans-serif; font-weight: 500; font-size: clamp(28px, 4.5vw, 36px)">{{restTitle}}</h1>
+<p style="margin: 0; font-size: 18px; line-height: 1.55; font-weight: 600">{{restText}}</p>
+<p style="margin: 0; font-size: 18px; line-height: 1.55">זה זמן טוב לנשום, לשתות משהו או להזיז את הגוף. התשובות שלך נשמרו.</p>
+<div style="background: #EFE6DB; border-radius: 24px; padding: 16px 20px; font-size: 16px; line-height: 1.5; color: #4A3B32">אם היום קשה להתרכז, זה בסדר גמור. אפשר לסגור עכשיו ולחזור מאותה נקודה מתי שנוח.</div>
+<sc-if value="{{pausedMsg}}" hint-placeholder-val="{{ false }}"><div style="font-size: 16px; font-weight: 700; color: #5C4A3D">נשמר. מחכה לך כאן כשתחזרו.</div></sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{isThanks}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 16px; padding-top: 12px">
+<div style="display: flex; justify-content: center; gap: 10px" aria-hidden="true">
+<div style="width: 64px; height: 30px; border-radius: 999px; background: #E8DDD0"></div><div style="width: 64px; height: 30px; border-radius: 999px; background: #D9C3A8"></div><div style="width: 64px; height: 30px; border-radius: 999px; background: #EBC6B4"></div>
+</div>
+<h1 style="margin: 6px 0 0; text-align: center; font-family: Rubik, sans-serif; font-weight: 500; font-size: clamp(32px, 5vw, 40px)">תודה. באמת.</h1>
+<p style="margin: 0; text-align: center; font-size: 18px; line-height: 1.6">אני יודעת שלמלא שאלון על כאב זה לא דבר קל. התשובות שלך יעזרו להבין טוב יותר איך נראים החיים עם פיברו, ואיך אפשר לתאר את מה שכל כך קשה להסביר.</p>
+<div style="background: #E8DDD0; border-radius: 24px; padding: 18px 20px; display: flex; flex-direction: column; gap: 6px; text-align: center">
+<div style="font-weight: 700; font-size: 17px">רוצה לשמוע על התוצאות?</div>
+<div style="font-size: 15px; color: #4A3B32; line-height: 1.5">אפשר להשאיר מייל בטופס נפרד, כך שהוא לא יקושר לתשובות שלך.</div>
+</div>
+<div style="background: #EBC6B4; border-radius: 24px; padding: 18px 20px; display: flex; flex-direction: column; gap: 6px; text-align: center">
+<div style="font-weight: 700; font-size: 17px">רוצים להיות חלק מהמשך המחקר?</div>
+<div style="font-size: 15px; color: #3E312A; line-height: 1.5">אם זה מעניין אתכם, תוכלו להשאיר פרטים ואצור איתכם קשר.</div>
+</div>
+<sc-if value="{{notSent}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 12px; background: #FBF7F2; border: 2px solid #E3D7C9; border-radius: 24px; padding: 18px">
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 16px; font-weight: 600">שם (לא חובה)
+<input type="text" value="{{fName}}" onChange="{{onName}}" style="height: 48px; border: 2px solid #C9B5A6; border-radius: 16px; padding: 0 14px; font-family: Assistant, sans-serif; font-size: 17px; background: #FFFFFF; color: #3E312A">
+</label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 16px; font-weight: 600">מייל או טלפון
+<input type="text" value="{{fContact}}" onChange="{{onContact}}" dir="ltr" style="height: 48px; border: 2px solid #C9B5A6; border-radius: 16px; padding: 0 14px; font-family: Assistant, sans-serif; font-size: 17px; background: #FFFFFF; color: #3E312A; text-align: right">
+</label>
+<label style="display: flex; align-items: center; gap: 10px; font-size: 16px; cursor: pointer"><input type="checkbox" checked="{{wResults}}" onChange="{{tResults}}" style="width: 22px; height: 22px; accent-color: #5C4A3D">לשלוח לי את התוצאות</label>
+<label style="display: flex; align-items: center; gap: 10px; font-size: 16px; cursor: pointer"><input type="checkbox" checked="{{wJoin}}" onChange="{{tJoin}}" style="width: 22px; height: 22px; accent-color: #5C4A3D">אשמח להשתתף בהמשך המחקר</label>
+<div style="font-size: 14px; color: #5C4A3D; line-height: 1.45">הפרטים נשמרים בנפרד מהתשובות לשאלון, ולא יקושרו אליהן.</div>
+<button type="button" onClick="{{send}}" style="min-height: 52px; border: none; border-radius: 999px; background: #5C4A3D; color: #F7F1EA; font-family: Rubik, sans-serif; font-size: 18px; font-weight: 500; cursor: pointer">שליחת פרטים</button>
+</div>
+</sc-if>
+<sc-if value="{{sent}}" hint-placeholder-val="{{ false }}"><div style="text-align: center; font-size: 17px; font-weight: 700; color: #5C4A3D; background: #E8DDD0; border-radius: 24px; padding: 18px">תודה! הפרטים התקבלו.</div></sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{showNav}}" hint-placeholder-val="{{ false }}">
+<div style="position: sticky; bottom: 0; background: #F7F1EA; padding: 12px 0 4px; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; gap: 10px">
+<button type="button" onClick="{{next}}" style="flex: 1; min-height: 54px; border: none; border-radius: 999px; background: #5C4A3D; color: #F7F1EA; font-family: Rubik, sans-serif; font-size: 19px; font-weight: 500; cursor: pointer">{{nextLabel}}</button>
+<button type="button" onClick="{{skip}}" style="{{skipStyle}}">{{skipLabel}}</button>
+</div>
+<button type="button" onClick="{{back}}" style="border: none; background: none; font-family: Assistant, sans-serif; font-size: 15px; color: #5C4A3D; text-decoration: underline; cursor: pointer; padding: 6px">חזרה לשאלה הקודמת</button>
+</div>
+</sc-if>
+
+</div>
+</div>
+</div>
+</template>
+<script>window.FIBRO_ENDPOINT = 'https://script.google.com/macros/s/AKfycbwFtbstGZv8sX_d8LcM5DKmPJ5P_tEWy-7LM4X7K5LFb2MUYC_zfig8kY1xHm73_COAsg/exec';</script>
+<script>
+// Minimal runtime for the questionnaire outside Claude: renders the template, keeps progress on this device, and sends answers to the Google Sheet.
+(function () {
+  const ENDPOINT = window.FIBRO_ENDPOINT || '';
+  const STORE = 'fibro-questionnaire-v1';
+  let silent = false;
+  let comp, tpl, root, lastI = -1;
+
+  window.DCLogic = class {
+    constructor() { this.state = {}; }
+    setState(o) {
+      Object.assign(this.state, o);
+      save();
+      if (!silent) render();
+    }
+  };
+
+  const rid = () => { const c = 'abcdefghjkmnpqrstuvwxyz'; let s = ''; for (let k = 0; k < 10; k++) s += c[Math.floor(Math.random() * c.length)]; return s; };
+
+  function save() {
+    try { localStorage.setItem(STORE, JSON.stringify(comp.state)); } catch (e) {}
+  }
+  function load() {
+    try { const t = localStorage.getItem(STORE); return t ? JSON.parse(t) : null; } catch (e) { return null; }
+  }
+
+  function look(scope, expr) {
+    expr = expr.trim();
+    if (expr === 'true') return true;
+    if (expr === 'false') return false;
+    let v = scope;
+    for (const p of expr.split('.')) { if (v == null) return undefined; v = v[p]; }
+    return v;
+  }
+  const HOLE = /\{\{([^}]+)\}\}/g;
+  const whole = (s) => { const m = s.match(/^\s*\{\{([^}]+)\}\}\s*$/); return m ? m[1] : null; };
+  const interp = (s, scope) => s.replace(HOLE, (_, e) => { const v = look(scope, e); return v == null ? '' : String(v); });
+
+  function proc(src, scope, out) {
+    for (const ch of src.childNodes) {
+      if (ch.nodeType === 3) { out.appendChild(document.createTextNode(interp(ch.nodeValue, scope))); continue; }
+      if (ch.nodeType !== 1) continue;
+      const tag = ch.tagName.toLowerCase();
+      if (tag === 'sc-if') { if (look(scope, whole(ch.getAttribute('value')) || 'false')) proc(ch, scope, out); continue; }
+      if (tag === 'sc-for') {
+        const list = look(scope, whole(ch.getAttribute('list')) || '') || [], as = ch.getAttribute('as');
+        for (const item of list) proc(ch, Object.assign(Object.create(scope), { [as]: item }), out);
+        continue;
+      }
+      const el = ch.cloneNode(false);
+      let val;
+      for (const at of Array.from(ch.attributes)) {
+        const n = at.name, raw = at.value;
+        if (n.startsWith('hint-')) { el.removeAttribute(n); continue; }
+        if (n.startsWith('on')) {
+          el.removeAttribute(n);
+          const fn = look(scope, whole(raw) || '');
+          if (typeof fn !== 'function') continue;
+          const ev = n.slice(2).toLowerCase();
+          const isText = (tag === 'textarea') || (tag === 'input' && (ch.getAttribute('type') || 'text') === 'text');
+          if (ev === 'change' && isText) el.addEventListener('input', (e) => { silent = true; try { fn(e); } finally { silent = false; } });
+          else el.addEventListener(ev, (e) => fn(e));
+          continue;
+        }
+        if (!raw.includes('{{')) continue;
+        const w = whole(raw);
+        const v = w ? look(scope, w) : interp(raw, scope);
+        if (n === 'checked' || n === 'disabled') { el.removeAttribute(n); el[n] = !!v; continue; }
+        if (n === 'value') { el.removeAttribute(n); val = v == null ? '' : String(v); continue; }
+        el.setAttribute(n, v == null ? '' : String(v));
+      }
+      if (tag !== 'textarea') proc(ch, scope, el);
+      if (val !== undefined) el.value = val;
+      out.appendChild(el);
+    }
+  }
+
+  // --- answers in readable form, one column per question ---
+  function readable() {
+    const S = comp.S, A = comp.state.ans, heads = [], vals = [];
+    const QT = ['single', 'multi', 'scale', 'matrix', 'text', 'body'];
+    S.forEach((q, i) => {
+      if (!QT.includes(q.type)) return;
+      const a = A['q' + i], d = A['q' + i + 'd'], n = i + '. ' + q.t;
+      if (q.type === 'matrix') {
+        q.rows.forEach((r, k) => { heads.push(n + ' · ' + r); vals.push(a && a[k] !== undefined ? q.cols[a[k]] : ''); });
+        if (q.other) { heads.push(n + ' · אחר'); vals.push(A['q' + i + 'o'] || ''); }
+        return;
+      }
+      let v = '';
+      if (q.type === 'single') v = a === undefined ? '' : q.o[a];
+      else if (q.type === 'multi') v = (a || []).map((k) => q.o[k]).join('; ');
+      else if (q.type === 'scale') v = a === undefined ? '' : a;
+      else if (q.type === 'text') v = A['q' + i + 't'] || '';
+      else if (q.type === 'body') v = a ? Object.values(a).join('; ') : '';
+      heads.push(n); vals.push(v);
+      if (q.detail) { heads.push(n + ' · פירוט'); vals.push(d || ''); }
+      if (q.type === 'body') { heads.push(n + ' · תיאור'); vals.push(A['q' + i + 't'] || ''); }
+    });
+    return { heads, vals };
+  }
+
+  function post(body) {
+    if (!ENDPOINT) { console.warn('No ENDPOINT set; not sending', body); return; }
+    try {
+      fetch(ENDPOINT, { method: 'POST', mode: 'no-cors', keepalive: true, headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) });
+    } catch (e) {}
+  }
+
+  function sendAnswers(stage) {
+    const st = comp.state, r = readable();
+    post({ kind: 'answers', id: st.rid, stage, answers: st.ans, headers: r.heads, values: r.vals });
+  }
+
+  function afterRender() {
+    const st = comp.state, cur = comp.S[st.i];
+    if (!cur) return;
+    st.sentStages = st.sentStages || {};
+    let stage = null;
+    if (cur.type === 'rest') stage = 'part' + (comp.S.slice(0, st.i + 1).filter((x) => x.type === 'rest').length);
+    if (cur.type === 'thanks') stage = 'done';
+    if (stage && !st.sentStages[stage]) { st.sentStages[stage] = true; save(); sendAnswers(stage === 'done' ? 'הושלם' : (stage === 'part1' ? 'חלק 1' : 'חלק 2')); }
+  }
+
+  function render() {
+    const v = comp.renderVals();
+    const origSend = v.send;
+    v.send = () => {
+      const st = comp.state;
+      if (!st.fContact && !st.fName) { origSend(); return; }
+      post({ kind: 'contact', name: st.fName, contact: st.fContact, wResults: st.wResults, wJoin: st.wJoin });
+      origSend();
+    };
+    const frag = document.createDocumentFragment();
+    proc(tpl.content, v, frag);
+    root.replaceChildren(frag);
+    if (comp.state.i !== lastI) { if (lastI !== -1) window.scrollTo(0, 0); lastI = comp.state.i; }
+    afterRender();
+  }
+
+  window.addEventListener('DOMContentLoaded', () => {
+    tpl = document.getElementById('tpl');
+    root = document.getElementById('app');
+    comp = new window.Component({});
+    const saved = load();
+    if (saved && saved.ans) Object.assign(comp.state, saved);
+    if (!comp.state.rid) comp.state.rid = rid();
+    save();
+    render();
+  });
+})();
+
+</script>
+<script>
+
+class Component extends DCLogic {
+  constructor(p){ super(p); this.state = { i: 0, ans: {}, agreed: false, paused: false, fName: '', fContact: '', wResults: true, wJoin: true, sent: false }; this.S = this.build(); }
+  build() {
+    const s = [], one = (sec, t, o, sub, x) => s.push({ type: 'single', sec, t, o, sub, ...(x || {}) }), many = (sec, t, o, sub, x) => s.push({ type: 'multi', sec, t, o, sub: sub || 'אפשר לסמן כמה', ...(x || {}) });
+    const sc = (sec, t, max, lo, hi, sub) => s.push({ type: 'scale', sec, t, max, lo, hi, sub }), tx = (sec, t, sub, x) => s.push({ type: 'text', sec, t, sub, ...(x || {}) });
+    const mx = (sec, t, rows, cols, sub) => s.push({ type: 'matrix', sec, t, rows, cols, sub });
+    const last = () => s.length - 1;
+    const EFF = ['מחמיר מאוד','מחמיר קצת','לא משפיע','מקל קצת','מקל מאוד','לא יודע/ת'];
+    const TIMES = ['מיד בהתעוררות','בוקר','צהריים','אחר הצהריים','ערב','לילה','אין דפוס קבוע'];
+    const FREQ = ['פחות מפעם ביום','פעם ביום','פעמיים ביום','3 פעמים ביום','4 פעמים ומעלה'];
+    s.push({ type: 'intro', sec: -1 });
+    // ---- חלק ראשון: פרטים, התפרצות, דפוס, אזורים ----
+    one(0, 'בן/בת כמה את/ה?', ['18–24','25–34','35–44','45–54','55–64','65 ומעלה']);
+    one(0, 'מגדר', ['אישה','גבר','אחר','מעדיף/ה לא לציין']);
+    one(0, 'האם אובחנת בפיברומיאלגיה?', ['כן, על ידי רופא/ה','עדיין לא, אבל אני חושד/ת שיש לי','לא בטוח/ה']);
+    one(0, 'מי אבחן/ה אותך?', ['ראומטולוג/ית','רופא/ת משפחה','נוירולוג/ית','מרפאת כאב','אחר']);
+    one(0, 'לפני כמה שנים אובחנת?', ['פחות משנה','1–3 שנים','4–7 שנים','8–15 שנים','יותר מ־15 שנים']);
+    one(0, 'כמה זמן עבר מהסימנים הראשונים ועד האבחון?', ['פחות משנה','1–2 שנים','3–5 שנים','6–10 שנים','יותר מ־10 שנים','לא זוכר/ת']);
+    one(0, 'לכמה רופאים פנית עד שקיבלת אבחנה?', ['1','2–3','4–6','7 ומעלה']);
+    one(0, 'מה היה המצב התעסוקתי שלך לפני שהמחלה התפרצה?', ['עבדתי במשרה מלאה','עבדתי במשרה חלקית','לא עבדתי','הייתי סטודנט/ית','הייתי בפנסיה']);
+    one(0, 'ומה המצב התעסוקתי שלך היום?', ['עובד/ת במשרה מלאה','עובד/ת במשרה חלקית','לא עובד/ת בגלל המחלה','לא עובד/ת מסיבה אחרת','סטודנט/ית','בפנסיה']);
+    s.push({ type: 'multi', sec: 0, t: 'האם את/ה עוקב/ת אחרי הכאב שלך?', sub: 'אפשר לסמן כמה', o: ['לא','בראש','במחברת או ביומן','בשעון חכם','ניסיתי והפסקתי','אחר'], detail: { on: 5, label: 'איך את/ה עוקב/ת? (למשל טבלה, הערות בטלפון)' } });
+    many(1, 'לדעתך, מה הוביל להתפרצות הפיברו?', ['תקופה ממושכת של לחץ או מתח','אירוע רגשי קשה (אובדן, פרידה, משבר)','טראומה נפשית','פציעה או תאונה','ניתוח','מחלה זיהומית או וירוס','הריון או לידה','אירוע ביטחוני, מלחמה או שירות צבאי','שינוי הורמונלי','לא הייתה סיבה ברורה','אחר']);
+    s.push({ type: 'single', sec: 1, t: 'יש במשפחה קרובי משפחה עם פיברו או כאב כרוני?', o: ['כן','לא','לא יודע/ת'], detail: { on: 0, label: 'מי במשפחה? (למשל אמא, אח, סבתא)' } });
+    s.push({ type: 'single', sec: 2, t: 'איך הכאב מתנהג אצלך בדרך כלל?', sub: 'בוחרים את מה שהכי קרוב. לא חייב להיות מדויק.', o: ['רציף, בערך באותה עוצמה','רציף, עם עליות וירידות','בא והולך במהלך היום','בתקופות','לא צפוי בכלל'], os: ['הכאב כמעט תמיד שם','תמיד שם, אבל משתנה','יש שעות טובות יותר','התקפים, ובינם תקופות רגועות','אין דפוס שאני מזהה'] });
+    sc(2, 'ברוב הימים, מה רמת הכאב שלך?', 10, '0 · אין כאב בכלל', '10 · הכי חזק שאפשר לדמיין', 'נוגעים במספר. אין צורך לגרור.');
+    sc(2, 'ובזמן התקף?', 10, '0 · אין כאב בכלל', '10 · הכי חזק שאפשר לדמיין');
+    one(2, 'כמה פעמים יש לך התקף?', ['כמה פעמים ביום','כמה פעמים בשבוע','פעם בשבוע','פעם בחודש','כמה פעמים בשנה','אין לי התקפים נפרדים']);
+    one(2, 'כמה זמן בדרך כלל נמשך התקף?', ['שעות','יום־יומיים','3–7 ימים','שבועיים ויותר']);
+    one(2, 'האם את/ה מרגיש/ה כשהתקף מתקרב?', ['כן, בדרך כלל','לפעמים','לא']);
+    tx(2, 'איך את/ה מרגיש/ה שהתקף מתקרב, ואיך יודעים שהוא נגמר?');
+    many(2, 'באילו שעות ביום הכאב הכי חזק?', TIMES, 'אפשר לבחור עד 2', { max: 2 });
+    many(2, 'ומתי הכאב הכי חלש?', TIMES, 'אפשר לבחור עד 2', { max: 2 });
+    one(2, 'האם הכאב מעיר אותך משינה?', ['כמעט כל לילה','כמה פעמים בשבוע','לפעמים','כמעט לא']);
+    s.push({ type: 'body', sec: 3, view: 'front', t: 'איפה כואב לך בדרך כלל? מלפנים', sub: 'נוגעים כדי לסמן, נגיעה נוספת מבטלת. אפשר לסמן גם מפרקים וגם שרירים.' });
+    s.push({ type: 'body', sec: 3, view: 'back', t: 'ומאחור?', sub: 'הגב, העורף והרגליים מאחור. נוגעים כדי לסמן.' });
+    many(3, 'אילו אזורים כואבים לך הכי הרבה?', ['צוואר וכתפיים','גב עליון','גב תחתון','זרועות','כפות ידיים ופרקי ידיים','חזה','בטן','אגן וירכיים','רגליים','כפות רגליים','ראש ולסת','המפרקים בכלל','אחר'], 'אפשר לבחור עד 3', { max: 3 });
+    one(3, 'האם אזורי הכאב משתנים מיום ליום?', ['כן, הרבה','קצת','לא, זה תמיד אותם אזורים']);
+    many(3, 'איך הכאב מרגיש?', ['צריבה','כאב עמום','נוקשות','עקצוץ','דקירות','רגישות למגע','כבדות','אחר']);
+    s.push({ type: 'rest', sec: 3, rt: 'סיימת את החלק הראשון', rx: 'השאלות היבשות מאחורייך. מכאן השאלות אישיות יותר: איך זה לחיות עם הכאב, ואיך מתארים אותו.' });
+    // ---- חלק שני: אישי ----
+    mx(4, 'עד כמה הפיברו מפריעה לך בתחומים האלה?', ['עבודה או לימודים','מטלות בבית','שינה','חיי חברה','זוגיות ומשפחה','פעילות גופנית','ריכוז וזיכרון ("ערפל מוחי")'], ['בכלל לא','מעט','בינוני','הרבה','מאוד']);
+    s[last()].other = 'אחר: יש תחום נוסף שהפיברו מפריעה בו? איזה, ועד כמה?';
+    one(4, 'האם את/ה סובל/ת מעייפות?', ['כן, רוב הזמן','לפעמים','לא'], undefined, { lead: 'חלק מהמתמודדים עם פיברומיאלגיה מתארים עייפות כבדה.' }); const FT = last();
+    s.push({ type: 'scale', sec: 4, t: 'כמה עייפות יש לך בדרך כלל?', max: 10, lo: '0 · אין עייפות', hi: '10 · תשישות מוחלטת', show: { q: FT, in: [0, 1] } });
+    one(4, 'כשאת/ה עסוק/ה מאוד, את/ה מרגיש/ה פחות כאב?', ['כן, הרבה פחות','קצת פחות','אותו דבר','יותר']);
+    one(4, 'וכשנחים אחרי יום עמוס, מה קורה לכאב?', ['הוא "מתפרץ"','עולה קצת','נשאר אותו דבר','יורד']);
+    one(4, 'התרגלת לכאב, כך שלפעמים את/ה לא שם/ה לב אליו?', ['כן, רוב הזמן','לפעמים','לא']);
+    tx(4, 'מה הכי עוזר לך ביום כואב?');
+    tx(4, 'איך עוזרים לך כשכואב?', 'למשל מה המשפחה או בן/בת הזוג עושים שעוזר לך');
+    tx(4, 'מה אנשים ממליצים לך, אבל באמת לא עוזר?');
+    mx(4, 'עד כמה אנשים סביבך מבינים את הכאב שלך?', ['משפחה','בן/בת זוג','חברים','מקום העבודה','רופאים'], ['1','2','3','4','5'], '1 = בכלל לא · 5 = מבינים לגמרי');
+    one(4, 'קרה שלא האמינו לך שכואב, כי "את/ה נראה/ית בסדר"?', ['לעיתים קרובות','לפעמים','נדיר','אף פעם']);
+    one(5, 'כשרופא/ה שואל/ת "כמה כואב מ־0 עד 10", כמה קל לך לענות?', ['קשה מאוד','קשה מעט','בינוני','קל','קל מאוד']);
+    many(5, 'מה המספר לא מצליח לתפוס?', ['סוג הכאב','כמה זמן הוא נמשך','כמה אזורים כואבים','העייפות','ההשפעה על החיים','הרגש שמלווה','אחר']);
+    one(5, 'האם אותו כאב יקבל ממך מספר שונה ביום טוב וביום רע?', ['כן, בהחלט','אולי','לא']);
+    tx(5, 'אם היית צריך/ה לתאר את הכאב בלי מספרים, איך היית מתאר/ת אותו?', 'במילה, בדימוי, בצבע או בתמונה');
+    tx(5, 'אם היית יכול/ה למדוד דבר אחד במחלה שלך כדי להבין אותה ואותך טוב יותר, מה זה היה?');
+    s.push({ type: 'rest', sec: 5, rt: 'עוד חלק אחד וסיימנו', rx: 'אלה היו השאלות הכי אישיות. נשארו שאלות על טיפולים ועל מה משפיע על הכאב.', save: true });
+    // ---- חלק שלישי: טיפולים ומה משפיע ----
+    one(6, 'האם את/ה לוקח/ת משככי כאבים?', ['כן','לא']); const PK = last();
+    const yes = { show: { q: PK, eq: 0 } }, no = { show: { q: PK, eq: 1 } };
+    one(6, 'כמה פעמים ביום את/ה לוקח/ת משככי כאבים, ביום רגיל?', FREQ, undefined, yes);
+    one(6, 'ובזמן התקף?', FREQ, undefined, yes);
+    one(6, 'כמה משככי הכאבים עוזרים?', ['בכלל לא','מעט','בינוני','הרבה','מאוד'], undefined, yes);
+    tx(6, 'כמה זמן אחרי שלוקחים משכך כאבים מרגישים הקלה, ולכמה זמן היא מחזיקה?', undefined, yes);
+    one(6, 'קורה שאת/ה מוותר/ת על משכך כאבים למרות שכואב?', ['לעיתים קרובות','לפעמים','כמעט לא','אף פעם'], undefined, yes); const GU = last();
+    many(6, 'למה את/ה מוותר/ת לפעמים?', ['תופעות לוואי','חשש מתלות או הרגל','ממילא לא מספיק עוזר','שומר/ת למצב קשה יותר','רוצה להתמודד לבד','שוכח/ת','עלות','אחר'], undefined, { show: { q: GU, in: [0, 1, 2] } });
+    many(6, 'למה את/ה לא לוקח/ת משככי כאבים?', ['מתנגד/ת לתרופות','תופעות לוואי','חשש מתלות או הרגל','הם לא עוזרים לי','מעדיף/ה טיפולים אחרים','הכאב לא מספיק חזק','אחר'], undefined, no);
+    mx(6, 'אילו טיפולים ניסית, וכמה הם עזרו?', ['תרופות שרופא/ה רשם/ה לפיברו','קנאביס רפואי','פיזיותרפיה','הידרותרפיה או שחייה','פעילות גופנית קבועה','יוגה, פילאטיס או מתיחות','טיפול פסיכולוגי או CBT','מיינדפולנס או מדיטציה','דוקר סיני','עיסוי','שינוי תזונה','חום (אמבטיה, שקית חמה)'], ['עזר מאוד','עזר קצת','לא עזר','החמיר','לא ניסיתי']);
+    s[last()].other = 'עשית טיפול אחר שלא מופיע כאן? מה זה היה, וכמה זה עזר?';
+    tx(6, 'מה הטיפול שהכי עזר לך?');
+    one(6, 'כמה זמן אחרי תחילת הטיפול הזה הרגשת שיפור?', ['מיד','כמה ימים','1–4 שבועות','1–3 חודשים','יותר משלושה חודשים']);
+    one(6, 'לכמה זמן השיפור מחזיק?', ['שעות','ימים','שבועות','כל עוד ממשיכים בטיפול','גם אחרי שהפסקתי']);
+    many(6, 'איך ידעת שהטיפול עוזר?', ['פחות כאב','יותר אנרגיה','שינה טובה יותר','הצלחתי לעשות יותר','מצב רוח טוב יותר','עקבתי במספרים','תחושה כללית','אחר']);
+    mx(7, 'איך כל אחד מהדברים האלה משפיע על הכאב?', ['קור','חום','לחות','גשם','שינוי מהיר במזג האוויר','מעבר עונות'], EFF, 'מזג אוויר');
+    mx(7, 'איך כל אחד מהדברים האלה משפיע על הכאב?', ['כעס או עצבים','לחץ','חרדה או דאגה','עצב','תסכול','שמחה','רוגע'], EFF, 'רגשות');
+    mx(7, 'איך כל אחד מהדברים האלה משפיע על הכאב?', ['מצב ביטחוני (אזעקות, מלחמה, חדשות קשות)','ויכוח או מתח עם אדם קרוב','עומס בעבודה או בלימודים','מפגש חברתי נעים'], EFF, 'חיים וסביבה');
+    mx(7, 'איך כל אחד מהדברים האלה משפיע על הכאב?', ['לילה עם שינה גרועה','מאמץ גופני קשה','פעילות גופנית מתונה','ישיבה או עמידה ממושכת','מנוחה','וסת (אם רלוונטי)','דיאטה מסוימת','אלכוהול וסמים'], EFF, 'גוף');
+    one(7, 'מה הדבר שהכי מחמיר אצלך את הכאב?', ['מזג אוויר','כעס או עצבים','לחץ','חרדה','עצב','מצב ביטחוני','שינה גרועה','מאמץ גופני','וסת','אלכוהול וסמים','אחר']);
+    one(7, 'כשאת/ה כועס/ת או עצבני/ת, מתי הכאב עולה?', ['באותו רגע','כמה שעות אחר כך','ביום שאחרי','לא משתנה','לא שמתי לב']);
+    sc(7, 'כמה לחץ יש בחיים שלך בחודש האחרון?', 10, '0 · בכלל לא', '10 · לחץ קיצוני');
+    sc(7, 'ומה רמת הכאב הממוצעת שלך בחודש האחרון?', 10, '0 · אין כאב בכלל', '10 · הכי חזק שאפשר לדמיין');
+    tx(7, 'עוד משהו שחשוב לך לספר?');
+    s.push({ type: 'thanks', sec: 8 });
+    s.forEach((q) => { if ((q.type === 'single' || q.type === 'multi') && q.o && !q.detail) { const k = q.o.findIndex((x) => x === 'אחר' || x === 'משהו אחר'); if (k >= 0) q.detail = { on: k, label: 'מה הכוונה ב"אחר"? אפשר לפרט כאן' }; } });
+    return s;
+  }
+  visible(q, get) {
+    if (!q.show) return true;
+    const v = get(q.show.q);
+    if (v === undefined) return false;
+    if (q.show.in) return q.show.in.includes(v);
+    return v === q.show.eq;
+  }
+  body(view) {
+    const f = view === 'front', A = f ? 'ימין' : 'שמאל', B = f ? 'שמאל' : 'ימין';
+    const m = f
+      ? [['head','ראש ולסת',95,0,50,58,25],['neck','צוואר',108,60,24,22,8],['chest','חזה',82,116,76,64,18],['belly','בטן',86,184,68,60,18],['pelvis','אגן ומפשעות',80,248,80,44,18]]
+      : [['head','ראש (מאחור)',95,0,50,58,25],['neck','עורף',108,60,24,22,8],['upper','גב עליון',82,116,76,70,18],['lower','גב תחתון',86,190,68,54,18],['seat','ישבן',80,248,80,44,18]];
+    const sides = [['sh','כתף',50,84,54,30,15,136],['arm','זרוע',28,120,30,78,15,182],['fore','אמה',22,214,28,68,14,190],['hand','כף יד',14,294,36,44,12,190],['th','ירך',80,300,38,84,16,122],['lg','שוק',82,404,34,46,14,124],['ft','כף רגל',74,458,46,20,10,120]];
+    sides.forEach(([k, n, x, y, w, h, r, x2]) => { m.push([k + 'A', n + ' ' + A, x, y, w, h, r]); m.push([k + 'B', n + ' ' + B, x2, y, w, h, r]); });
+    const joints = [['jsh','מפרק כתף',57,104,183],['jel','מרפק',43,206,197],['jwr','פרק כף יד',36,290,204],['jhp','מפרק ירך',99,292,141],['jkn','ברך',99,393,141],['jan','קרסול',99,454,141]];
+    const J = [];
+    joints.forEach(([k, n, cx, cy, cx2]) => { J.push([k + 'A', n + ' ' + A, cx, cy]); J.push([k + 'B', n + ' ' + B, cx2, cy]); });
+    return { muscles: m, joints: J };
+  }
+  renderVals() {
+    const S = this.S, st = this.state, i = st.i, cur = S[i], N = S.length, key = 'q' + i;
+    const a = st.ans[key];
+    const setA = (v) => this.setState({ ans: { ...this.state.ans, [key]: v } });
+    const go = (n) => this.setState({ i: Math.max(0, Math.min(N - 1, n)), paused: false });
+    const vis = (j) => this.visible(S[j], (qi) => this.state.ans['q' + qi]);
+    const nextIdx = () => { let j = i + 1; while (j < N - 1 && !vis(j)) j++; return j; };
+    const prevIdx = () => { let j = i - 1; while (j > 0 && !vis(j)) j--; return j; };
+    const QT = ['single','multi','scale','matrix','text','body'];
+    let left = 0; for (let j = i + 1; j < N; j++) if (QT.includes(S[j].type) && vis(j)) left++;
+    const SECS = ['פרטים כלליים','התפרצות המחלה','דפוס הכאב','אזורי כאב','חיי היום־יום','האם אפשר למדוד את הכאב','משככי כאבים וטיפולים','מה משפיע על הכאב'];
+    const PAL = ['#E8DDD0','#D9C3A8','#EBC6B4','#E3D3C6'];
+    const sec = cur.sec;
+    const segs = SECS.map((name, k) => {
+      const first = S.findIndex((x) => x.sec === k);
+      const bg = k < sec ? '#8A6A52' : (k === sec ? '#C8A27C' : '#E3D7C9');
+      return { label: 'חלק ' + (k + 1) + ': ' + name, go: () => go(first), style: 'height: 10px; padding: 0; border: none; border-radius: 5px; cursor: pointer; background: ' + bg };
+    });
+    const v = { isIntro: cur.type === 'intro', isRest: cur.type === 'rest', isThanks: cur.type === 'thanks',
+      isQ: ['single','multi','scale','matrix','text','body'].includes(cur.type),
+      showHeader: sec >= 0 && sec < 8, secLabel: 'חלק ' + (sec < 4 ? 1 : (sec < 6 ? 2 : 3)) + ' מתוך 3 · ' + (SECS[sec] || ''), timeLeft: left === 0 ? 'זו השאלה האחרונה' : (left === 1 ? 'נשארה עוד שאלה אחת' : 'נשארו עוד ' + left + ' שאלות'), segs,
+      title: cur.t || '', sub: cur.sub || '', hasSub: !!cur.sub, lead: cur.lead || '', hasLead: !!cur.lead,
+      isChoice: cur.type === 'single' || cur.type === 'multi', isScale: cur.type === 'scale', isMatrix: cur.type === 'matrix', isText: cur.type === 'text', isBody: cur.type === 'body',
+      opts: [], nums: [], rows: [], regions: [], textVal: '', shown: '–', word: '', lo: '', hi: '', scaleGrid: '' };
+    if (v.isChoice) {
+      const multi = cur.type === 'multi', sel = multi ? (a || []) : a;
+      v.opts = cur.o.map((t, k) => {
+        const on = multi ? sel.includes(k) : sel === k;
+        return { t, s: cur.os ? cur.os[k] : '', hasS: !!cur.os, pressed: on ? 'true' : 'false', ring: on ? '#3E312A' : '#8A7565', dot: on ? '#3E312A' : 'transparent',
+          pick: () => { if (multi && !on && cur.max && sel.length >= cur.max) return; setA(multi ? (on ? sel.filter((x) => x !== k) : sel.concat([k])) : (on ? undefined : k)); },
+          style: 'display: flex; justify-content: space-between; align-items: center; gap: 12px; width: 100%; min-height: 58px; box-sizing: border-box; padding: 10px 18px; border-radius: 999px; font-family: Assistant, sans-serif; color: #3E312A; cursor: pointer; text-align: right; background: ' + PAL[k % 4] + '; border: 3px solid ' + (on ? '#3E312A' : 'transparent') };
+      });
+    }
+    if (v.isScale) {
+      const max = cur.max, cols = max === 10 ? 6 : 5;
+      v.scaleGrid = 'display: grid; grid-template-columns: repeat(' + cols + ', minmax(0, 1fr)); gap: 10px';
+      v.lo = cur.lo; v.hi = cur.hi;
+      const start = max === 10 ? 0 : 1;
+      const W10 = ['אין כאב','כמעט לא מורגש','קל','קל עד בינוני','בינוני','בינוני','מורגש מאוד','חזק','חזק מאוד','קשה מנשוא','הכי חזק שאפשר לדמיין'];
+      for (let n = start; n <= max; n++) {
+        const on = a === n, t = (n - start) / (max - start);
+        const tint = 'hsl(' + Math.round(33 - 15 * t) + ', ' + Math.round(42 + 10 * t) + '%, ' + Math.round(91 - 21 * t) + '%)';
+        v.nums.push({ v: n, label: String(n), pressed: on ? 'true' : 'false', pick: () => setA(on ? undefined : n),
+          style: 'height: 52px; border-radius: 999px; font-family: Rubik, sans-serif; font-size: 20px; font-weight: 500; cursor: pointer; border: 2px solid ' + (on ? '#3E312A' : 'transparent') + '; background: ' + (on ? '#3E312A' : tint) + '; color: ' + (on ? '#F7F1EA' : '#3E312A') });
+      }
+      v.shown = a === undefined ? '–' : String(a);
+      v.word = a === undefined ? 'עוד לא נבחר' : (max === 10 && cur.lo.indexOf('כאב') >= 0 ? W10[a] : '');
+    }
+    if (v.isMatrix) {
+      const sel = a || {};
+      v.rows = cur.rows.map((rt, r) => ({ t: rt, cells: cur.cols.map((ct, c) => {
+        const on = sel[r] === c;
+        return { t: ct, pressed: on ? 'true' : 'false', pick: () => { const nx = { ...sel }; if (on) delete nx[r]; else nx[r] = c; setA(nx); },
+          style: 'min-height: 44px; padding: 6px 14px; border-radius: 999px; font-family: Assistant, sans-serif; font-size: 15px; font-weight: 600; cursor: pointer; border: 2px solid ' + (on ? '#3E312A' : '#D9CBBB') + '; background: ' + (on ? '#3E312A' : '#FBF7F2') + '; color: ' + (on ? '#F7F1EA' : '#3E312A') };
+      }) }));
+    }
+    v.showDetail = !!cur.detail && (Array.isArray(a) ? a.includes(cur.detail.on) : a === cur.detail.on);
+    v.detailLabel = cur.detail ? cur.detail.label : '';
+    v.detailVal = st.ans[key + 'd'] || '';
+    v.onDetail = (e) => this.setState({ ans: { ...this.state.ans, [key + 'd']: e.target.value } });
+    v.hasOther = v.isMatrix && !!cur.other;
+    v.otherLabel = cur.other || '';
+    v.otherVal = st.ans[key + 'o'] || '';
+    v.onOther = (e) => this.setState({ ans: { ...this.state.ans, [key + 'o']: e.target.value } });
+    if (v.isText || v.isBody) {
+      const tk = key + 't';
+      v.textVal = st.ans[tk] || '';
+      v.onText = (e) => this.setState({ ans: { ...this.state.ans, [tk]: e.target.value } });
+    }
+    if (v.isBody) {
+      const sel = a || {}, b = this.body(cur.view), k = 0.85;
+      const flip = (id, name) => { const nx = { ...sel }; if (nx[id]) delete nx[id]; else nx[id] = name; setA(nx); };
+      b.muscles.forEach(([id, name, x, y, w, h, r]) => { const on = !!sel[id];
+        v.regions.push({ name, pressed: on ? 'true' : 'false', pick: () => flip(id, name),
+          style: 'position: absolute; padding: 0; cursor: pointer; left: ' + x*k + 'px; top: ' + y*k + 'px; width: ' + w*k + 'px; height: ' + h*k + 'px; border-radius: ' + r*k + 'px; background: ' + (on ? '#C97F62' : '#E3D3C6') + '; border: 2px solid ' + (on ? '#3E312A' : '#C9B5A6') }); });
+      b.joints.forEach(([id, name, cx, cy]) => { const on = !!sel[id], d = 22;
+        v.regions.push({ name, pressed: on ? 'true' : 'false', pick: () => flip(id, name),
+          style: 'position: absolute; padding: 0; cursor: pointer; z-index: 2; left: ' + (cx*k - d/2) + 'px; top: ' + (cy*k - d/2) + 'px; width: ' + d + 'px; height: ' + d + 'px; border-radius: 50%; background: ' + (on ? '#C97F62' : '#FBF7F2') + '; border: 2.5px solid #5C4A3D' }); });
+      const names = Object.values(sel);
+      v.viewName = cur.view === 'front' ? 'מבט מלפנים' : 'מבט מאחור';
+      v.bodyCount = names.length === 0 ? 'עוד לא סומן אזור' : (names.length === 1 ? 'סומן אזור אחד' : 'סומנו ' + names.length + ' אזורים');
+      v.bodyList = names.join(' · ');
+    }
+    v.pills = [['3 חלקים','כ־25 שאלות בחלק הראשון, כ־15 בשני וכ־20 בשלישי. בין החלקים יש הפסקה, ואפשר לעצור ולחזור מאותה נקודה'],['אנונימי לגמרי','בלי שם או טלפון. בסוף אפשר להשאיר פרטים, רק אם רוצים להמשיך במחקר'],['כל שאלה אפשר לדלג','אין תשובה לא נכונה'],['למחקר אקדמי','לא ייעשה בנתונים שום שימוש מעבר לכך או בנוסף לכך.']].map(([t, s2], k) => ({ t, s: s2,
+      style: 'display: flex; align-items: center; gap: 12px; background: ' + PAL[k % 4] + '; border-radius: 28px; padding: 12px 18px' }));
+    v.agreed = st.agreed; v.notAgreed = !st.agreed;
+    v.toggleAgree = () => this.setState({ agreed: !st.agreed });
+    v.start = () => { if (st.agreed) go(1); };
+    v.startStyle = 'min-height: 56px; border: none; border-radius: 999px; font-family: Rubik, sans-serif; font-size: 19px; font-weight: 500; cursor: ' + (st.agreed ? 'pointer' : 'default') + '; background: ' + (st.agreed ? '#5C4A3D' : '#DCD2C6') + '; color: ' + (st.agreed ? '#F7F1EA' : '#6E5A4C');
+    v.showNav = v.isQ || v.isRest;
+    v.next = () => go(nextIdx()); v.back = () => go(prevIdx());
+    v.nextLabel = v.isRest ? 'ממשיכים' : 'המשך';
+    v.skipLabel = v.isRest ? 'אחזור אחר כך' : 'דילוג';
+    v.skip = v.isRest ? () => this.setState({ paused: true }) : () => go(nextIdx());
+    v.restTitle = cur.rt || ''; v.restText = cur.rx || '';
+    v.skipStyle = 'min-height: 54px; padding: 0 20px; border-radius: 999px; border: 2px solid #C9B5A6; background: transparent; font-family: Assistant, sans-serif; font-size: 17px; font-weight: 600; color: #5C4A3D; cursor: pointer';
+    v.pausedMsg = st.paused;
+    v.fName = st.fName; v.fContact = st.fContact; v.wResults = st.wResults; v.wJoin = st.wJoin;
+    v.onName = (e) => this.setState({ fName: e.target.value }); v.onContact = (e) => this.setState({ fContact: e.target.value });
+    v.tResults = () => this.setState({ wResults: !st.wResults }); v.tJoin = () => this.setState({ wJoin: !st.wJoin });
+    v.send = () => this.setState({ sent: true }); v.sent = st.sent; v.notSent = !st.sent;
+    return v;
+  }
+}
+
+window.Component = Component;
+</script>
+</body>
+</html>
