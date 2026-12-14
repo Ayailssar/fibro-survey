@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>עדכונים על המחקר · איך זה לחיות עם פיברו?</title>
+<meta name="description" content="השארת פרטים לקבלת עדכונים על מחקר הפיברומיאלגיה">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600&family=Assistant:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F7F1EA;font-family:Assistant,sans-serif;color:#3E312A}
+.wrap{min-height:100vh;display:flex;justify-content:center}
+.card{width:100%;max-width:680px;box-sizing:border-box;padding:24px 18px 32px;display:flex;flex-direction:column;gap:16px}
+@media (min-width:760px){.wrap{padding:48px 40px}.card{background:#FBF7F2;border-radius:32px;padding:40px 44px;box-shadow:0 1px 0 #E3D7C9}}
+.eyebrow{font-size:14px;font-weight:600;color:#6E5A4C}
+h1{margin:0;font-family:Rubik,sans-serif;font-weight:500;font-size:clamp(28px,5vw,38px);line-height:1.2}
+p{margin:0;font-size:18px;line-height:1.55}
+.box{display:flex;flex-direction:column;gap:12px;background:#E8DDD0;border-radius:24px;padding:18px}
+label{display:flex;flex-direction:column;gap:6px;font-size:16px;font-weight:600}
+input[type=text]{height:48px;border:2px solid #C9B5A6;border-radius:16px;padding:0 14px;font-family:Assistant,sans-serif;font-size:17px;background:#FFFFFF;color:#3E312A}
+input:focus{outline:3px solid #C8A27C;outline-offset:1px}
+.note{font-size:14px;color:#5C4A3D;line-height:1.45}
+.err{font-size:15px;font-weight:700;color:#8A3B2B;min-height:20px}
+button{min-height:54px;border:none;border-radius:999px;background:#5C4A3D;color:#F7F1EA;font-family:Rubik,sans-serif;font-size:18px;font-weight:500;cursor:pointer}
+button:disabled{background:#DCD2C6;color:#6E5A4C;cursor:default}
+.done{text-align:center;font-size:18px;font-weight:700;color:#5C4A3D;background:#E8DDD0;border-radius:24px;padding:22px;line-height:1.5}
+.small{font-size:15px;color:#4A3B32;line-height:1.5}
+a{color:#5C4A3D}
+[hidden]{display:none !important}
+.dots{display:flex;gap:10px}.dots span{width:64px;height:30px;border-radius:999px}
+</style>
+</head>
+<body>
+<div class="wrap"><div class="card">
+<div class="dots" aria-hidden="true"><span style="background:#E8DDD0"></span><span style="background:#D9C3A8"></span><span style="background:#EBC6B4"></span></div>
+<div class="eyebrow">מחקר אקדמי · HIT</div>
+<h1>רוצים לשמוע על המחקר?</h1>
+<p>היי, אני איה. אני סטודנטית לתואר שני ב־HIT, וגם אני חיה ומתמודדת עם פיברומיאלגיה. אני חוקרת את הכאב של פיברו, ומפתחת גם אפליקציה שתעזור להבין ולנתח אותו.</p>
+<p class="small">אם תרצו לשמוע על התוצאות ועל המשך המחקר, בלי למלא את השאלון, אפשר להשאיר כאן פרטים. הם משמשים רק לשליחת עדכונים, ולא יועברו לאף אחד.</p>
+<form class="box" id="f">
+<label>שם (לא חובה)<input type="text" id="name" autocomplete="name"></label>
+<label>מייל או טלפון<input type="text" id="contact" dir="ltr" style="text-align:right" autocomplete="email"></label>
+<div class="err" id="err" role="alert"></div>
+<button type="submit" id="go">שליחה</button>
+<div class="note">הפרטים נשמרים בנפרד, ואין להם קשר לתשובות של השאלון.</div>
+</form>
+<div class="done" id="done" hidden>תודה! הפרטים התקבלו, ואעדכן כשיהיו חדשות.</div>
+<p class="small">רוצים גם להשתתף? <a href="./">לשאלון המחקר</a></p>
+</div></div>
+<script>
+(function () {
+  var ENDPOINT = 'https://script.google.com/macros/s/AKfycbwFtbstGZv8sX_d8LcM5DKmPJ5P_tEWy-7LM4X7K5LFb2MUYC_zfig8kY1xHm73_COAsg/exec';
+  var f = document.getElementById('f'), err = document.getElementById('err'), go = document.getElementById('go');
+  f.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var name = document.getElementById('name').value.trim(), contact = document.getElementById('contact').value.trim();
+    if (contact.length < 5) { err.textContent = 'צריך להשאיר מייל או טלפון כדי שאוכל לעדכן.'; return; }
+    err.textContent = ''; go.disabled = true; go.textContent = 'שולח...';
+    fetch(ENDPOINT, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ kind: 'interest', name: name, contact: contact }) })
+      .then(function () { f.hidden = true; document.getElementById('done').hidden = false; })
+      .catch(function () { go.disabled = false; go.textContent = 'שליחה'; err.textContent = 'השליחה לא הצליחה. אפשר לנסות שוב.'; });
+  });
+})();
+</script>
+</body>
+</html>
